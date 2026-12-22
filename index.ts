@@ -14,9 +14,6 @@ const ask = (name: string, label: string, fallback?: string): string => {
 };
 
 const id = ask("NALTEC_ID", "メールアドレス");
-// 打った文字を画面に出さない (ESC[8m は文字を隠す)
-const password = ask("NALTEC_PASSWORD", "パスワード\x1b[8m");
-await Bun.write(Bun.stdout, "\x1b[0m");
 const chassis = ask("CHASSIS_NO", "車体番号");
 const month = Number(ask("TARGET_MONTH", "予約したい月"));
 const day = Number(ask("TARGET_DAY", "予約したい日"));
@@ -24,6 +21,28 @@ const inspTypeNumber = ask("INSP_TYPE", "検査種別 1:継続検査 2:中古新
 const locationNumber = ask("LOCATION_NUMBER", "事務所のボタンの番号 (42:袖ヶ浦)", "41");
 const specifiedRound = Number(ask("ROUND", "ラウンド", "1"));
 const vehicleClass = ask("VEHICLE_CLASS", "車両タイプ 1:普通車 2:中型大型 3:大型特殊", "1");
+
+// 打った文字を画面に出さずに読む
+const askHidden = async (label: string): Promise<string> => {
+  process.stdout.write(`${label} (画面には出ません) `);
+  process.stdin.setRawMode(true).setEncoding("utf8");
+  let value = "";
+  for await (const keys of process.stdin) {
+    for (const key of keys as string) {
+      if (key === "\r" || key === "\n") {
+        process.stdin.setRawMode(false);
+        console.log();
+        return value;
+      }
+      if (key === "\x03") process.exit(130); // Ctrl+C
+      value = key === "\x7f" || key === "\b" ? value.slice(0, -1) : value + key;
+    }
+  }
+  return value;
+};
+const password =
+  process.env.NALTEC_PASSWORD || (process.stdin.isTTY && (await askHidden("パスワード"))) || ask("NALTEC_PASSWORD", "パスワード");
+
 // 待ち時間は短くできない (サイトに負荷をかけないため)
 const atLeast = (name: string, min: number): number => {
   const value = Number(process.env[name]?.trim() || min);
