@@ -1,4 +1,4 @@
-FROM oven/bun:1.4
+FROM oven/bun:1.5
 
 # Bun.WebView (chrome バックエンド) が使う Chromium と日本語フォント
 RUN apt-get update \
