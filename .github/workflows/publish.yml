@@ -1,0 +1,22 @@
+name: Publish image
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: docker build -t "$IMAGE" .
+      # 移し忘れた部品があると、ここで Chromium が落ちる
+      - run: docker run --rm --entrypoint /usr/lib/chromium/chromium-headless-shell "$IMAGE" --no-sandbox --dump-dom https://example.com | grep "Example Domain"
+      - if: github.event_name == 'push'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"

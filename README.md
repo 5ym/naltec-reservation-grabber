@@ -4,11 +4,11 @@
 あくまでも個人使用の範囲にとどめてください。  
 このツールを利用して出たいかなる損害も当方では責任を負いかねます。  
 
-Bun 1.4 の `Bun.WebView` (Chromium バックエンド) を使用しており、Docker コンテナ内でのみ動作します。
+`Bun.WebView` (Chromium バックエンド) を使用しており、Docker コンテナ内でのみ動作します。
 
 ## 使い方
 
-`compose.override.yml.example` をコピーして `compose.override.yml` を作り、環境変数を書き換える。
+`compose.yml` と `compose.override.yml.example` を同じフォルダに置き、後者を `compose.override.yml` にコピーして環境変数を書き換える。
 
 ```shell
 cp compose.override.yml.example compose.override.yml
@@ -28,8 +28,6 @@ cp compose.override.yml.example compose.override.yml
 | `INTERVAL_SECONDS` | 再試行間隔の秒数 (省略時 30。30 より短くはできません) |
 | `STEP_SECONDS` | 画面を進める前に待つ秒数 (省略時 3。3 より短くはできません) |
 
-`compose.override.yml` は docker compose が自動で読み込みます (git 管理外)。
-
 希望日に空きが無ければ何もせず、空くまで確認を続けます。同じ日の別のラウンドが空いていればそれを取り、希望のラウンドが空けば変更します。
 
 サイトに負荷をかけないよう、人が操作するくらいの速さで画面を進めます。画像認証が出たときは止まるので、続きはブラウザで予約してください。
@@ -37,7 +35,9 @@ cp compose.override.yml.example compose.override.yml
 最後に実行
 
 ```shell
-docker compose up --build
+docker compose up --pull always
 ```
+
+イメージは Intel / AMD の CPU 用です。ARM では、リポジトリを clone して `docker compose up --build` で動かせます。
 
 希望日で予約が取れるとコンテナは自動で終了します。

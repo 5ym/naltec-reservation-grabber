@@ -1,11 +1,7 @@
 // Docker コンテナ内でのみ実行を許可する
-const inDocker =
-  process.env.RUNNING_IN_DOCKER === "1" ||
-  (await Bun.file("/.dockerenv").exists()) ||
-  (await Bun.file("/run/.containerenv").exists());
-if (!inDocker) {
+if (!process.env.RUNNING_IN_DOCKER) {
   console.error("このツールは Docker コンテナ内でのみ実行できます。");
-  console.error("compose.override.yml.example を compose.override.yml にコピーして値を設定し、`docker compose up --build` で起動してください。");
+  console.error("compose.override.yml.example を compose.override.yml にコピーして値を設定し、`docker compose up` で起動してください。");
   process.exit(1);
 }
 
