@@ -1,31 +1,48 @@
 // Docker コンテナ内でのみ実行を許可する
 if (!process.env.RUNNING_IN_DOCKER) {
   console.error("このツールは Docker コンテナ内でのみ実行できます。");
-  console.error("compose.override.yml.example を compose.override.yml にコピーして値を設定し、`docker compose up` で起動してください。");
   process.exit(1);
 }
 
-const requireEnv = (name: string): string => {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    console.error(`環境変数 ${name} が設定されていません。compose.override.yml で指定してください。`);
-    process.exit(1);
+// 環境変数が無ければその場で聞く。端末が無いときは既定値を使う
+const ask = (name: string, label: string, fallback?: string): string => {
+  const answer = () => (fallback ? prompt(label, fallback) : prompt(label));
+  const value = process.env[name]?.trim() || (process.stdin.isTTY ? answer()?.trim() : fallback);
+  if (value) return value;
+  console.error(`環境変数 ${name} (${label}) を指定してください。`);
+  process.exit(1);
+};
+
+const id = ask("NALTEC_ID", "メールアドレス");
+const chassis = ask("CHASSIS_NO", "車体番号");
+const month = Number(ask("TARGET_MONTH", "予約したい月"));
+const day = Number(ask("TARGET_DAY", "予約したい日"));
+const inspTypeNumber = ask("INSP_TYPE", "検査種別 1:継続検査 2:中古新規 3:新車新規 4:その他新規 5:構造変更");
+const locationNumber = ask("LOCATION_NUMBER", "事務所のボタンの番号 (42:袖ヶ浦)", "41");
+const specifiedRound = Number(ask("ROUND", "ラウンド", "1"));
+const vehicleClass = ask("VEHICLE_CLASS", "車両タイプ 1:普通車 2:中型大型 3:大型特殊", "1");
+
+// 打った文字を画面に出さずに読む
+const askHidden = async (label: string): Promise<string> => {
+  process.stdout.write(`${label} (画面には出ません) `);
+  process.stdin.setRawMode(true).setEncoding("utf8");
+  let value = "";
+  for await (const keys of process.stdin) {
+    for (const key of keys as string) {
+      if (key === "\r" || key === "\n") {
+        process.stdin.setRawMode(false);
+        console.log();
+        return value;
+      }
+      if (key === "\x03") process.exit(130); // Ctrl+C
+      value = key === "\x7f" || key === "\b" ? value.slice(0, -1) : value + key;
+    }
   }
   return value;
 };
+const password =
+  process.env.NALTEC_PASSWORD || (process.stdin.isTTY && (await askHidden("パスワード"))) || ask("NALTEC_PASSWORD", "パスワード");
 
-const id = requireEnv("NALTEC_ID");
-const password = requireEnv("NALTEC_PASSWORD");
-const chassis = requireEnv("CHASSIS_NO");
-const month = Number(requireEnv("TARGET_MONTH"));
-const day = Number(requireEnv("TARGET_DAY"));
-// 検査種別 1:継続検査 2:中古新規 3:新車新規 4:その他新規 5:構造変更
-const inspTypeNumber = requireEnv("INSP_TYPE");
-// 予約画面において表示されるnaltec事務所のボタン要素の番号 (42:袖ヶ浦)
-const locationNumber = process.env.LOCATION_NUMBER?.trim() || "41";
-const specifiedRound = Number(process.env.ROUND?.trim() || "1");
-// 車両タイプ 1:普通車 2:中型大型 3:大型特殊
-const vehicleClass = process.env.VEHICLE_CLASS?.trim() || "1";
 // 待ち時間は短くできない (サイトに負荷をかけないため)
 const atLeast = (name: string, min: number): number => {
   const value = Number(process.env[name]?.trim() || min);

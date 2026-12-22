@@ -1,5 +1,0 @@
-services:
-  grabber:
-    image: ghcr.io/5ym/naltec-reservation-grabber
-    build: .
-    init: true
