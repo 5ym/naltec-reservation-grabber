@@ -1,9 +1,0 @@
-services:
-  grabber:
-    environment:
-      NALTEC_ID: "user@example.com"
-      NALTEC_PASSWORD: "password"
-      CHASSIS_NO: "ABC123-4567890"
-      TARGET_MONTH: "9"
-      TARGET_DAY: "15"
-      INSP_TYPE: "1"

@@ -8,10 +8,16 @@
 
 ## 使い方
 
-`compose.yml` と `compose.override.yml.example` を同じフォルダに置き、後者を `compose.override.yml` にコピーして環境変数を書き換える。
+`wslc` でも `docker` でも同じように動きます。
 
 ```shell
-cp compose.override.yml.example compose.override.yml
+wslc run --rm -it --pull always ghcr.io/5ym/naltec-reservation-grabber
+```
+
+足りない値はその場で聞きます。環境変数で渡したものは聞きません。パスワードはコマンドの履歴に残るので、渡さずに打つのがおすすめです。
+
+```shell
+wslc run --rm -it --pull always -e NALTEC_ID=user@example.com -e CHASSIS_NO=ABC123-4567890 -e TARGET_MONTH=9 -e TARGET_DAY=15 -e INSP_TYPE=1 ghcr.io/5ym/naltec-reservation-grabber
 ```
 
 | 環境変数 | 内容 |
@@ -32,12 +38,6 @@ cp compose.override.yml.example compose.override.yml
 
 サイトに負荷をかけないよう、人が操作するくらいの速さで画面を進めます。画像認証が出たときは止まるので、続きはブラウザで予約してください。
 
-最後に実行
+希望日で予約が取れると、コンテナは自動で終了します。途中でやめるときは Ctrl+C を押します。
 
-```shell
-docker compose up --pull always
-```
-
-イメージは Intel / AMD の CPU 用です。ARM では、リポジトリを clone して `docker compose up --build` で動かせます。
-
-希望日で予約が取れるとコンテナは自動で終了します。
+イメージは Intel / AMD の CPU 用です。ARM では、clone して `docker build -t grabber .` で作ってください。
