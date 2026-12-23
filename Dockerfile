@@ -10,5 +10,6 @@ RUN bun build --compile --trim index.ts --outfile /out/app \
 FROM gcr.io/distroless/static-debian13:nonroot
 COPY --from=build /out /
 ENV BUN_CHROME_PATH=/usr/lib/chromium/chromium-headless-shell LANG=ja_JP.UTF-8 RUNNING_IN_DOCKER=1
+USER nonroot
 # 終わった Chromium のプロセスを片付け、Ctrl+C で止まるようにする
 ENTRYPOINT ["/usr/bin/tini-static", "/app"]
