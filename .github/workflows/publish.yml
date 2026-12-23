@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+permissions: {}
 jobs:
   publish:
     runs-on: ubuntu-latest
